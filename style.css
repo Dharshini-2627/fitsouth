@@ -1,0 +1,28 @@
+:root{--bg:#f4f8f7;--c:#fff;--t:#10201e;--m:#5b6f6b;--a:#0f766e;--a2:#e1f1ee;--b:#d7e5e2;--y:#e8a317}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1514;--c:#162220;--t:#e8f2f0;--m:#93aaa5;--a:#2dd4bf;--a2:#12302c;--b:#27403c}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--t);padding-bottom:80px}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:16px 16px 0;max-width:560px;margin:auto}
+h1{margin:0;font-size:24px;color:var(--a);letter-spacing:-.5px}
+h2{margin:0 0 8px;font-size:16px}
+main{padding:8px 16px;max-width:560px;margin:auto}
+.card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:14px;margin:10px 0}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:baseline}
+.row b{font-size:22px;color:var(--a)}
+.bar{height:9px;background:var(--a2);border-radius:9px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--y)}
+.meal{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--b)}
+.meal:first-of-type{border-top:0}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--a);margin-top:2px;flex:none}
+small,.m{color:var(--m);font-size:13px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--a);color:var(--bg);cursor:pointer}
+button.g{background:var(--a2);color:var(--a)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+label.f{display:block;margin:10px 0 0;font-size:14px;color:var(--m)}
+input:not([type=checkbox]),select{width:100%;font:inherit;padding:10px;margin-top:4px;border:1px solid var(--b);border-radius:10px;background:var(--bg);color:var(--t)}
+.w{display:flex;align-items:center;gap:14px}.w span{font-size:20px;min-width:60px;text-align:center}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--c);border-top:1px solid var(--b);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--m);border-radius:0;padding:16px}
+nav button.on{color:var(--a);font-weight:700}
+.tab[hidden]{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 0;border-top:1px solid var(--b)}
