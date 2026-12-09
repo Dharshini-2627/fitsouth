@@ -23,7 +23,7 @@ const WO=['Active recovery: 40 min walk + stretching','Lower body: squats, lunge
 const TIPS=['You cannot spot-reduce belly fat. It drops with a steady calorie deficit plus strength training. Track your waist, not just the scale.','Sleep 7 to 8 hours. Short sleep raises cortisol and makes belly fat stubborn.','Walk 10 minutes after lunch and dinner. It flattens blood-sugar spikes.','Skip sweets, bakery snacks and fried items. Keep tea and coffee sugar-free.','Protein at every meal keeps you full and protects muscle while you lose fat.','Fill half your plate with veg or keerai before adding rice.','Building muscle makes the scale stall. Waist size and photos show the real change.'];
 
 function plan(ds=td()){const t=T(),d=Math.floor(Date.parse(ds)/864e5);
-const pick=M.map((o,i)=>{const bad=(S.p.avoid||[]).flatMap(k=>AV[k]),a=o.filter(x=>(S.p.diet!=='veg'||x[3]==='v')&&!bad.some(w=>x[0].toLowerCase().includes(w)));return a.length?a[(d+i)%a.length]:['Warm water + lemon',5,0,'v']});
+const pick=M.map((o,i)=>{const bad=(S.p.avoid||[]).flatMap(k=>AV[k]),hd=S.hide||[],a=o.concat((S.cf||[]).filter(x=>x[0]===i).map(x=>x.slice(1))).filter(x=>(S.p.diet!=='veg'||x[3]==='v')&&!hd.includes(x[0])&&!bad.some(w=>x[0].toLowerCase().includes(w)));return a.length?a[(d+i+((S.sw||{})[ds+i]||0))%a.length]:['Warm water + lemon',5,0,'v']});
 const base=pick.slice(1).reduce((s,x)=>s+x[1],0);
 let f=(t.kcal-pick[0][1])/base;f=Math.round(Math.min(1.35,Math.max(.75,f))*20)/20;
 return pick.map((x,i)=>{const g=i?f:1;return{slot:SL[i][0],time:SL[i][1],name:x[0],k:Math.round(x[1]*g),p:Math.round(x[2]*g),f:g}})}
@@ -38,7 +38,7 @@ return `<div class=card><h2>Today's target</h2>
 <div class=bar><i style="width:${Math.min(100,k/t.kcal*100)}%"></i></div>
 <small>Eaten so far: ${k} kcal, ${p}g protein</small></div>
 ${S.p.notif?'':'<div class=card><b>Get daily reminders</b><p class=m>Meal, water and workout nudges. Keep the app open or installed.</p><button data-a=notif>Turn on reminders</button></div>'}
-<div class=card><h2>Your South Indian plan</h2>${P.map((x,i)=>`<label class=meal><input type=checkbox data-a=meal data-i=${i} ${l.meals[i]?'checked':''}><div><small>${x.slot}, ${x.time}</small><div>${x.name}</div><small>${x.f!==1?'Portion ×'+x.f+', ':''}${x.k} kcal, ${x.p}g protein</small></div></label>`).join('')}</div>
+<div class=card><h2>Your South Indian plan</h2>${P.map((x,i)=>`<label class=meal><input type=checkbox data-a=meal data-i=${i} ${l.meals[i]?'checked':''}><div><small>${x.slot}, ${x.time}</small><div>${x.name}</div><small>${x.f!==1?'Portion ×'+x.f+', ':''}${x.k} kcal, ${x.p}g protein</small><br><button class=g data-a=sw data-i=${i} style="padding:4px 10px;font-size:12px">Swap</button> <button class=g data-a=hide data-i=${i} style="padding:4px 10px;font-size:12px">Don't like</button></div></label>`).join('')}</div>
 <div class=card><h2>Water</h2><div class=w><button class=g data-a=w data-v=-1>−</button><span>${l.water}/${t.gl}</span><button data-a=w data-v=1>+</button></div></div>
 <div class=card><label class=meal><input type=checkbox data-a=wo ${l.wo?'checked':''}><div><small>Workout, streak ${streak()} day(s)</small><div>${WO[n]}</div></div></label></div>
 <div class=card><h2>Today's belly-fat tip</h2><p style="margin:0">${TIPS[n]}</p></div>`}
@@ -55,7 +55,17 @@ function rD(){const days=[...Array(7)].map((_,i)=>iso(i)),Ps=days.map(d=>plan(d)
 return `<div class=card><h2>Your 7-day South Indian diet chart</h2><p class=m>${S.p.name||'You'}: ${t.kcal} kcal and ${t.pro}g protein a day. Swipe sideways to see all days.</p>
 <div style="overflow-x:auto"><table><tr><th>${days.map(d=>`<th style="min-width:150px">${new Date(d+'T12:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}`).join('')}</tr>
 ${SL.map((s,i)=>`<tr><th>${s[0]}<br><small>${s[1]}</small>${Ps.map(P=>`<td>${P[i].name}<br><small>${P[i].k} kcal, ${P[i].p}g protein</small>`).join('')}</tr>`).join('')}
-<tr><th>Total${Ps.map(P=>`<td><b>${P.reduce((s,x)=>s+x.k,0)}</b> kcal<br><small>${P.reduce((s,x)=>s+x.p,0)}g protein</small>`).join('')}</tr></table></div></div>`}
+<tr><th>Total${Ps.map(P=>`<td><b>${P.reduce((s,x)=>s+x.k,0)}</b> kcal<br><small>${P.reduce((s,x)=>s+x.p,0)}g protein</small>`).join('')}</tr></table></div></div>${rM()}`}
+function rM(){const cf=S.cf||[],hd=S.hide||[];
+return `<div class=card><h2>My foods</h2><p class=m>Add foods you like. They are mixed into your plan and scaled to your calories. On the Today tab, Swap changes a meal for today and Don't like removes it for good.</p>
+<label class=f>Meal<select id=fs>${SL.map((s,i)=>`<option value=${i}>${s[0]}</option>`).join('')}</select></label>
+<label class=f>Food name<input id=fn maxlength=60 placeholder="e.g. 2 ragi dosa + peanut chutney"></label>
+<label class=f>Calories (10 to 1500)<input id=fk type=number min=10 max=1500></label>
+<label class=f>Protein in g (0 to 150)<input id=fp type=number min=0 max=150 step=0.5></label>
+<label class=f>Type<select id=ft><option value=v>Vegetarian</option><option value=n>Non-veg</option></select></label>
+<p><button data-a=addf>Add food</button></p>
+${cf.length?`<h2>Added by you</h2>${cf.map((x,i)=>`<div class=meal><div style="flex:1">${x[1]}<br><small>${SL[x[0]][0]}, ${x[2]} kcal, ${x[3]}g protein</small></div><button class=g data-a=delf data-i=${i}>Remove</button></div>`).join('')}`:''}
+${hd.length?`<h2>Hidden foods</h2>${hd.map((n,i)=>`<div class=meal><div style="flex:1">${n}</div><button class=g data-a=unhide data-i=${i}>Show again</button></div>`).join('')}`:''}</div>`}
 function rF(){const m=S.m,h=S.p.ht,a=m[0],z=m[m.length-1];
 return `<div class=card><h2>Log today</h2>
 <label class=f>Weight (kg)<input id=iw type=number step=0.1 min=35 max=200 value="${z?z.w:S.p.wt}"></label>
@@ -91,6 +101,13 @@ l.href=u;l.download='fitsouth-backup-'+td()+'.json';l.click();setTimeout(()=>URL
 if(a==='imp'){$('#impf').click();return}
 if(a==='out'){logout();return}
 if(a==='redo'){S.p.done=false;save();route();return}
+if(a==='sw'){const k=td()+b.dataset.i;S.sw=S.sw||{};S.sw[k]=(S.sw[k]||0)+1;save();R();return}
+if(a==='hide'){const n=plan()[b.dataset.i].name;if(!confirm('Never show "'+n+'" again?'))return;S.hide=[...(S.hide||[]),n];save();R();return}
+if(a==='unhide'){S.hide.splice(+b.dataset.i,1);save();R();return}
+if(a==='delf'){S.cf.splice(+b.dataset.i,1);save();R();return}
+if(a==='addf'){const n=$('#fn').value.replace(/[<>&"]/g,'').trim(),k=+$('#fk').value,p=+$('#fp').value;
+if(n.length<2)return alert('Enter a food name (at least 2 letters).');if(!(k>=10&&k<=1500))return alert('Calories must be 10 to 1500.');if(!(p>=0&&p<=150)||$('#fp').value==='')return alert('Protein must be 0 to 150 g.');
+S.cf=[...(S.cf||[]),[+$('#fs').value,n,k,p,$('#ft').value]];save();R();return}
 if(a==='w'){const l=L();l.water=Math.max(0,l.water+ +b.dataset.v)}
 else if(a==='log'){const w=+$('#iw').value,c=+$('#ic').value;if(!(w>=35&&w<=200)||!(c>=40&&c<=150))return alert('Weight must be 35 to 200 kg and waist 40 to 150 cm.');
 const d=td();S.m=S.m.filter(x=>x.d!==d);S.m.push({d,w,c});S.m.sort((x,y)=>x.d<y.d?-1:1);S.p.wt=w}
