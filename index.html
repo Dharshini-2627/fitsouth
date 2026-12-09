@@ -8,14 +8,17 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<header><h1>FitSouth</h1><span id="date" class="m"></span></header>
-<main>
+<header><h1>FitSouth</h1><span id="date" class="m"></span> <button class="g" data-a="out" id="lo" hidden>Log out</button></header>
+<div id="auth" style="max-width:560px;margin:auto;padding:8px 16px"></div>
+<main hidden>
 <section id="today" class="tab"></section>
+<section id="diet" class="tab" hidden></section>
 <section id="progress" class="tab" hidden></section>
 <section id="profile" class="tab" hidden></section>
 </main>
 <nav>
 <button data-t="today" class="on">Today</button>
+<button data-t="diet">Diet chart</button>
 <button data-t="progress">Progress</button>
 <button data-t="profile">Profile</button>
 </nav>
